@@ -30,8 +30,12 @@
       "minimum": 0,
       "maximum": 5
     },
+    "engineOff": {
+      "description": "Engine off to refuel: Refuelling is refused while the vehicle's engine is running.",
+      "type": "boolean"
+    },
     "electricModels": {
-      "description": "Electric models: Vehicle models (spawn names) that burn no fuel; add your add-on electric cars here.",
+      "description": "Electric models: Vehicle models (spawn names) that run on a battery: they charge at EV chargers, never at a pump. Add your add-on electric cars here.",
       "type": "array",
       "maxItems": 200,
       "uniqueItems": true,
@@ -41,8 +45,50 @@
         "pattern": "^[a-z0-9_]+$"
       }
     },
+    "electricBurn": {
+      "description": "Electric vehicles run down: Electric models use up their battery while driving and charge at chargers. Off: they never run down.",
+      "type": "boolean"
+    },
+    "jerrycanCapacity": {
+      "description": "Jerry can holds: Percent of a tank a full jerry can pours in.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "chargeSecondsPerPercent": {
+      "description": "Charge time per percent: Seconds each percent of battery takes at a charger.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 5
+    },
     "blip": {
       "description": "Station blip: How gas stations look on the map; each station switches its blip on or off.",
+      "type": "object",
+      "properties": {
+        "sprite": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "color": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 2
+        }
+      },
+      "required": [
+        "sprite",
+        "color",
+        "scale"
+      ]
+    },
+    "chargerBlip": {
+      "description": "Charger blip: Look of every charger's map blip.",
       "type": "object",
       "properties": {
         "sprite": {

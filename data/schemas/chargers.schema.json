@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ai-fuel/data/chargers.json",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "This file's JSON Schema (for editors)."
+    }
+  },
+  "patternProperties": {
+    "^[a-z0-9_]{2,32}$": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "description": "Name",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "coords": {
+          "description": "Position: Ground point the charger stands on. A forecourt air pump here is hidden while the charger shows.",
+          "type": "object",
+          "required": [
+            "x",
+            "y",
+            "z"
+          ],
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "z": {
+              "type": "number"
+            }
+          }
+        },
+        "heading": {
+          "description": "Heading",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360
+        },
+        "price": {
+          "description": "Price per percent: Dollars for each percent of battery charged.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "blip": {
+          "description": "Map blip",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "label",
+        "coords",
+        "heading",
+        "price",
+        "blip"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

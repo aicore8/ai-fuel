@@ -7,6 +7,7 @@ import {
 } from "@aicore8/lib/server";
 import { distance, fail, readFinite, readId } from "@aicore8/lib/shared";
 import { EVENTS, HOSE_LENGTH } from "common/fuel";
+import { chargers, isElectric } from "./content";
 import { nozzles, setNozzle, stationAt } from "./nozzles";
 
 /** Each nozzle change makes every client near create or delete a prop and a rope: one take / return a second. */
@@ -50,6 +51,9 @@ onClientCallback(
       const vehicle = vehicleNearPlayer(source, netId, { metres: 4 });
       if (!vehicle || distance(entityCoords(vehicle), nozzle) > HOSE_LENGTH + 2)
         return fail("FUEL_ERR_FAR");
+      // Electric models charge at chargers (kora_fuel); with no charger set up they keep the pumps.
+      if (isElectric(vehicle) && chargers.size > 0)
+        return fail("FUEL_ERR_ELECTRIC");
     }
     setNozzle(source, { ...nozzle, netId });
     return { ok: true };

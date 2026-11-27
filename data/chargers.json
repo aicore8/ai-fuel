@@ -1,0 +1,146 @@
+{
+  "$schema": "./schemas/chargers.schema.json",
+  "charger_1": {
+    "label": "Murrieta Heights",
+    "coords": {
+      "x": 1194.54,
+      "y": -1391.44,
+      "z": 34.4
+    },
+    "heading": 90.0,
+    "price": 2,
+    "blip": true
+  },
+  "charger_2": {
+    "label": "La Puerta",
+    "coords": {
+      "x": -334.59,
+      "y": -1455.46,
+      "z": 29.54
+    },
+    "heading": 0.0,
+    "price": 2,
+    "blip": true
+  },
+  "charger_3": {
+    "label": "Little Seoul",
+    "coords": {
+      "x": -727.31,
+      "y": -906.89,
+      "z": 18.05
+    },
+    "heading": 0.0,
+    "price": 2,
+    "blip": true
+  },
+  "charger_4": {
+    "label": "Little Seoul South",
+    "coords": {
+      "x": -546.88,
+      "y": -1221.65,
+      "z": 17.31
+    },
+    "heading": 65.0,
+    "price": 2,
+    "blip": true
+  },
+  "charger_5": {
+    "label": "Elysian Island",
+    "coords": {
+      "x": -60.77,
+      "y": -2536.23,
+      "z": 5.19
+    },
+    "heading": 235.0,
+    "price": 2,
+    "blip": true
+  },
+  "charger_6": {
+    "label": "Pacific Bluffs",
+    "coords": {
+      "x": -2078.15,
+      "y": -298.24,
+      "z": 12.29
+    },
+    "heading": 354.0,
+    "price": 2,
+    "blip": true
+  },
+  "charger_7": {
+    "label": "Downtown Vinewood",
+    "coords": {
+      "x": 625.68,
+      "y": 247.43,
+      "z": 102.06
+    },
+    "heading": 150.0,
+    "price": 2,
+    "blip": true
+  },
+  "charger_8": {
+    "label": "Tataviam Mountains",
+    "coords": {
+      "x": 2555.33,
+      "y": 347.47,
+      "z": 107.65
+    },
+    "heading": 0.0,
+    "price": 2,
+    "blip": true
+  },
+  "charger_9": {
+    "label": "Route 68 West",
+    "coords": {
+      "x": 62.59,
+      "y": 2788.68,
+      "z": 56.92
+    },
+    "heading": 53.0,
+    "price": 2,
+    "blip": true
+  },
+  "charger_10": {
+    "label": "Route 68 East",
+    "coords": {
+      "x": 1017.87,
+      "y": 2654.75,
+      "z": 38.74
+    },
+    "heading": 90.7,
+    "price": 2,
+    "blip": true
+  },
+  "charger_11": {
+    "label": "Senora Freeway",
+    "coords": {
+      "x": 2691.46,
+      "y": 3267.82,
+      "z": 54.28
+    },
+    "heading": 239.6,
+    "price": 2,
+    "blip": true
+  },
+  "charger_12": {
+    "label": "Grapeseed",
+    "coords": {
+      "x": 1697.68,
+      "y": 4918.8,
+      "z": 41.11
+    },
+    "heading": 325.5,
+    "price": 2,
+    "blip": true
+  },
+  "charger_13": {
+    "label": "Paleto Bay",
+    "coords": {
+      "x": -91.02,
+      "y": 6391.6,
+      "z": 30.68
+    },
+    "heading": 225.3,
+    "price": 2,
+    "blip": true
+  }
+}

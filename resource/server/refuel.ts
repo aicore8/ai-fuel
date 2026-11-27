@@ -9,14 +9,14 @@ import { fail, oneArg, readInt } from "@aicore8/lib/shared";
 import type { ActionResult } from "@aicore8/shared";
 import { Locale } from "common";
 import { EVENTS } from "common/fuel";
-import { core, settings } from "./content";
+import { pay, settings } from "./content";
 import { plugged } from "./nozzles";
 import { fuelOf, fuelState, persist } from "./tank";
 
 aiLogChannels({ refuels: {} });
 
 /** Whether the panel's engine rule refuses this vehicle (idea from Kora's kora_fuel, GPL-3.0). */
-const engineRuns = (vehicle: number) =>
+export const engineRuns = (vehicle: number) =>
   settings.value.engineOff && GetIsVehicleEngineRunning(vehicle);
 
 onClientCallback(
@@ -47,11 +47,7 @@ onClientCallback(
     if (liters <= 0) return fail("FUEL_ERR_FULL");
     const after = Math.min(100, before + liters);
     const price = Math.ceil(liters * station.price);
-    if (
-      !settings.value.accounts.some((account) =>
-        core.RemoveMoney(source, account, price, `fuel:${station.id}`),
-      )
-    )
+    if (!pay(source, price, `fuel:${station.id}`))
       return fail("FUEL_ERR_MONEY");
     fuelState.set(vehicle, after);
     persist(vehicle, after, null);

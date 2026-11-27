@@ -1,5 +1,9 @@
 import type { PanelSchema } from "@aicore8/shared";
-import { DEFAULT_BLIP, ELECTRIC_MODELS } from "common/fuel";
+import {
+  DEFAULT_BLIP,
+  DEFAULT_CHARGER_BLIP,
+  ELECTRIC_MODELS,
+} from "common/fuel";
 import { BLIP_STYLE_FIELDS } from "@aicore8/lib/shared";
 
 /** ai-fuel's panel: how fast vehicles burn fuel, how refuelling is paid, where the stations are. */
@@ -27,9 +31,22 @@ export const fuelSchema: PanelSchema = {
           itemMax: 32,
           pattern: "^[a-z0-9_]+$",
         },
+        electricBurn: { type: "bool", optional: true },
+        jerrycanCapacity: { type: "number", min: 1, max: 100, optional: true },
+        chargeSecondsPerPercent: {
+          type: "number",
+          min: 0,
+          max: 5,
+          optional: true,
+        },
         blip: {
           type: "object",
           fields: BLIP_STYLE_FIELDS,
+        },
+        chargerBlip: {
+          type: "object",
+          fields: BLIP_STYLE_FIELDS,
+          optional: true,
         },
       },
       defaults: {
@@ -38,7 +55,30 @@ export const fuelSchema: PanelSchema = {
         refuelSecondsPerLiter: 0.15,
         engineOff: false,
         electricModels: ELECTRIC_MODELS,
+        electricBurn: true,
+        jerrycanCapacity: 25,
+        chargeSecondsPerPercent: 0.25,
         blip: DEFAULT_BLIP,
+        chargerBlip: DEFAULT_CHARGER_BLIP,
+      },
+    },
+    chargers: {
+      kind: "records",
+      sync: "all",
+      labelPath: "label",
+      newRecord: {
+        label: "EV Charger",
+        coords: { x: 0, y: 0, z: 0 },
+        heading: 0,
+        price: 2,
+        blip: true,
+      },
+      sections: {
+        label: { type: "text", min: 1, max: 48 },
+        coords: { type: "vec3" },
+        heading: { type: "number", min: 0, max: 360 },
+        price: { type: "number", min: 0, max: 1000 },
+        blip: { type: "bool" },
       },
     },
     stations: {
@@ -115,6 +155,57 @@ export const fuelSchema: PanelSchema = {
       ],
     },
     {
+      id: "chargers",
+      file: "chargers",
+      icon: "charging-station",
+      label: "ADMIN_TAB_CHARGERS",
+      desc: "ADMIN_TAB_CHARGERS_DESC",
+      createLabel: "ADMIN_NEW_CHARGER",
+      deleteLabel: "ADMIN_DELETE_CHARGER",
+      cards: [
+        {
+          icon: "charging-station",
+          title: "ADMIN_C_CHARGER",
+          desc: "ADMIN_C_CHARGER_DESC",
+          fields: [
+            {
+              widget: "text",
+              path: "label",
+              suggest: { from: "coords" },
+              label: "ADMIN_F_LABEL",
+              placeholder: "ADMIN_P_LABEL",
+            },
+            {
+              widget: "point",
+              path: "coords",
+              label: "ADMIN_F_CHARGER_COORDS",
+              hint: "ADMIN_H_CHARGER_COORDS",
+              ground: true,
+            },
+            {
+              widget: "number",
+              path: "heading",
+              label: "ADMIN_F_HEADING",
+              min: 0,
+              max: 360,
+              unit: "°",
+            },
+            {
+              widget: "number",
+              path: "price",
+              label: "ADMIN_F_CHARGE_PRICE",
+              hint: "ADMIN_H_CHARGE_PRICE",
+              min: 0,
+              max: 1000,
+              step: 0.25,
+              unit: "$",
+            },
+            { widget: "switch", path: "blip", label: "ADMIN_F_BLIP" },
+          ],
+        },
+      ],
+    },
+    {
       id: "settings",
       file: "settings",
       icon: "sliders",
@@ -167,10 +258,41 @@ export const fuelSchema: PanelSchema = {
               placeholder: "ADMIN_P_ELECTRIC",
             },
             {
+              widget: "switch",
+              path: "electricBurn",
+              label: "ADMIN_F_ELECTRIC_BURN",
+              hint: "ADMIN_H_ELECTRIC_BURN",
+            },
+            {
+              widget: "number",
+              path: "chargeSecondsPerPercent",
+              label: "ADMIN_F_CHARGE_TIME",
+              hint: "ADMIN_H_CHARGE_TIME",
+              min: 0,
+              max: 5,
+              step: 0.05,
+              unit: "s",
+            },
+            {
+              widget: "number",
+              path: "jerrycanCapacity",
+              label: "ADMIN_F_JERRYCAN",
+              hint: "ADMIN_H_JERRYCAN",
+              min: 1,
+              max: 100,
+              unit: "%",
+            },
+            {
               widget: "blip",
               path: "blip",
               label: "ADMIN_F_BLIP_STYLE",
               hint: "ADMIN_H_BLIP_STYLE",
+            },
+            {
+              widget: "blip",
+              path: "chargerBlip",
+              label: "ADMIN_F_CHARGER_BLIP",
+              hint: "ADMIN_H_CHARGER_BLIP",
             },
           ],
         },

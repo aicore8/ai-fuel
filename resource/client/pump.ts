@@ -20,6 +20,7 @@ import {
   PUMP_MODELS,
   readStation,
 } from "common/fuel";
+import { burner } from "./burner";
 import { world } from "./world";
 import { nozzles } from "./nozzle";
 import { fuelCap } from "./placement";
@@ -42,10 +43,12 @@ function stationPrice(at: { x: number; y: number; z: number }): number | null {
   return null;
 }
 
-/** The fill level to reach: 25 / 50 / 75 percent more or full (the price shown at the station's rate is a guide). */
-async function pickTarget(current: number): Promise<number | null> {
-  const nozzle = holding();
-  const price = nozzle ? (stationPrice(nozzle) ?? 0) : 0;
+/** The fill level to reach: 25 / 50 / 75 percent more or full (the price shown is a guide; the server charges). */
+export async function pickTarget(
+  current: number,
+  price: number,
+  title = Locale("FUEL_MENU_TITLE"),
+): Promise<number | null> {
   const items = [25, 50, 75]
     .filter((step) => current + step < 100)
     .map((step) => ({
@@ -58,7 +61,7 @@ async function pickTarget(current: number): Promise<number | null> {
     label: Locale("FUEL_FILL_FULL", Math.ceil((100 - current) * price)),
     icon: "gas-pump",
   });
-  const picked = await menu({ title: Locale("FUEL_MENU_TITLE"), items });
+  const picked = await menu({ title, items });
   return picked === null ? null : Math.floor(Number(picked));
 }
 
@@ -126,7 +129,17 @@ nozzles.onChange((id) => {
 async function refuel(vehicle: number): Promise<void> {
   const current = Math.floor(fuelState.get(vehicle) ?? 100);
   if (100 - current < 1) return notify(Locale("FUEL_ERR_FULL"), "info");
-  const target = await pickTarget(current);
+  // Electric models charge at chargers once there are any (the server refuses the plug too).
+  if (
+    burner.isElectric(vehicle) &&
+    Object.keys(record(world.get("chargers"))).length
+  )
+    return notify(Locale("FUEL_ERR_ELECTRIC"), "error");
+  const nozzle = holding();
+  const target = await pickTarget(
+    current,
+    nozzle ? (stationPrice(nozzle) ?? 0) : 0,
+  );
   if (target === null || !holding()) return;
   const missing = target - current;
   const plugged = await callAction(

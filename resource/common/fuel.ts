@@ -24,7 +24,17 @@ export const EVENTS = {
   returnNozzle: "ai-fuel:returnNozzle",
   /** Callback: (target 1-100) -> { ok } fill the tank the held nozzle is in up to `target` percent (server progress). */
   refuel: "ai-fuel:refuel",
+  /** Callback: (chargerId, netId, target 1-100) -> { ok } charge an electric vehicle up to `target` (server progress). */
+  charge: "ai-fuel:charge",
 } as const;
+
+/** The fuel can item (kora_fuel / whip_fuel): metadata `fuel` is how full the can is, 0-100 (none: full). */
+export const JERRYCAN_ITEM = "jerrycan";
+/** GTA has no EV charger: the pay-and-display machine stands in (kora_fuel's default), over the forecourt air pump. */
+export const CHARGER_MODEL = "prop_parkingpay";
+export const AIR_PUMP_MODEL = "prop_gas_airunit01";
+/** How far from its charger a vehicle can be charged, in metres. */
+export const CHARGE_REACH = 6;
 
 /** Player state: the nozzle a player holds, `{ x, y, z, netId }` (its pump, the vehicle it is in or null). */
 export const NOZZLE_BAG = "aiFuelNozzle";
@@ -73,10 +83,30 @@ export interface Settings {
   refuelSecondsPerLiter: number;
   /** Refuelling is refused while the vehicle's engine runs. */
   engineOff: boolean;
-  /** Models that burn no fuel (spawn names, lower case). */
+  /** Electric models (spawn names, lower case): never at a pump; they charge at chargers. */
   electricModels: string[];
+  /** Electric models use up their battery as petrol cars burn fuel (off: they never run down). */
+  electricBurn: boolean;
+  /** Percent of a tank a full jerry can holds. */
+  jerrycanCapacity: number;
+  /** Seconds a percent of battery takes at a charger. */
+  chargeSecondsPerPercent: number;
   /** Look of every station's map blip. */
   blip: BlipStyle;
+  /** Look of every charger's map blip. */
+  chargerBlip: BlipStyle;
+}
+
+export interface Charger {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  z: number;
+  heading: number;
+  /** Dollars per percent of a battery. */
+  price: number;
+  blip: boolean;
 }
 
 export interface Station {
@@ -107,7 +137,15 @@ export function readSettings(raw: unknown): Settings {
           .filter((m): m is string => typeof m === "string")
           .map((m) => m.toLowerCase())
       : [...ELECTRIC_MODELS],
-    blip: readBlipStyle(blip, { sprite: DEFAULT_BLIP.sprite, color: DEFAULT_BLIP.color, scale: DEFAULT_BLIP.scale }),
+    electricBurn: bool(s.electricBurn, true),
+    jerrycanCapacity: num(s.jerrycanCapacity, 25, 1, 100),
+    chargeSecondsPerPercent: num(s.chargeSecondsPerPercent, 0.25, 0, 5),
+    blip: readBlipStyle(blip, {
+      sprite: DEFAULT_BLIP.sprite,
+      color: DEFAULT_BLIP.color,
+      scale: DEFAULT_BLIP.scale,
+    }),
+    chargerBlip: readBlipStyle(record(s.chargerBlip), DEFAULT_CHARGER_BLIP),
   };
 }
 
@@ -126,7 +164,22 @@ export function readStation(id: string, v: Record<string, unknown>): Station {
   };
 }
 
-/** Default electric models (panel `electricModels`): no fuel use (no charging stations yet). */
+/** One charger record (`panel.records` / `world.records`). */
+export function readCharger(id: string, v: Record<string, unknown>): Charger {
+  const c = record(v.coords);
+  return {
+    id,
+    label: str(v.label, id, 48),
+    x: num(c.x, 0),
+    y: num(c.y, 0),
+    z: num(c.z, 0),
+    heading: num(v.heading, 0, 0, 360),
+    price: num(v.price, 2, 0, 1000),
+    blip: bool(v.blip, true),
+  };
+}
+
+/** Default electric models (panel `electricModels`): charged at chargers, refused at pumps. */
 export const ELECTRIC_MODELS = [
   "voltic",
   "voltic2",
@@ -150,3 +203,8 @@ export const ELECTRIC_MODELS = [
 ];
 
 export const DEFAULT_BLIP: BlipStyle = { sprite: 361, color: 0, scale: 0.7 };
+export const DEFAULT_CHARGER_BLIP: BlipStyle = {
+  sprite: 354,
+  color: 46,
+  scale: 0.7,
+};

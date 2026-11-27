@@ -44,9 +44,14 @@ class Burner {
     );
   }
 
+  isElectric(vehicle: number): boolean {
+    return this.electric.has(GetEntityModel(vehicle));
+  }
+
   start(vehicle: number): void {
     this.stop();
-    const electric = this.electric.has(GetEntityModel(vehicle));
+    // With `electricBurn` an electric model runs down its battery (the same bag) like a petrol tank.
+    const electric = this.isElectric(vehicle) && !this.settings.electricBurn;
     this.tank = GetVehicleHandlingFloat(
       vehicle,
       "CHandlingData",

@@ -32,5 +32,13 @@
     "sprite": 361,
     "color": 0,
     "scale": 0.7
+  },
+  "electricBurn": true,
+  "jerrycanCapacity": 25,
+  "chargeSecondsPerPercent": 0.25,
+  "chargerBlip": {
+    "sprite": 354,
+    "color": 46,
+    "scale": 0.7
   }
 }

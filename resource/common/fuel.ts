@@ -14,13 +14,15 @@ import { VEHICLE_BAGS } from "@aicore8/shared";
 export const EVENTS = {
   /** Client -> server: (netId, fuel) the driver's vehicle burned fuel (only lower values are taken). */
   consume: "ai-fuel:consume",
+  /** Client -> server: (netId, fuel) a script's client `SetFuel` (LegacyFuel and the other provided names). */
+  setFuel: "ai-fuel:setFuel",
   /** Callback: (pumpX, pumpY, pumpZ) -> { ok } take the nozzle of the pump the player stands at. */
   takeNozzle: "ai-fuel:takeNozzle",
   /** Callback: (netId | null) -> { ok } put the held nozzle into a vehicle (null: back into the hand). */
   plug: "ai-fuel:plug",
   /** Client -> server: () hang the nozzle back on its pump. */
   returnNozzle: "ai-fuel:returnNozzle",
-  /** Callback: () -> { ok, price } fill the tank the held nozzle is in (after the client's progress). */
+  /** Callback: (target 1-100) -> { ok } fill the tank the held nozzle is in up to `target` percent (server progress). */
   refuel: "ai-fuel:refuel",
 } as const;
 
@@ -69,6 +71,8 @@ export interface Settings {
   consumption: number;
   accounts: string[];
   refuelSecondsPerLiter: number;
+  /** Refuelling is refused while the vehicle's engine runs. */
+  engineOff: boolean;
   /** Models that burn no fuel (spawn names, lower case). */
   electricModels: string[];
   /** Look of every station's map blip. */
@@ -97,6 +101,7 @@ export function readSettings(raw: unknown): Settings {
     consumption: num(s.consumption, 1, 0, 10),
     accounts: accounts.length ? accounts : ["cash", "bank"],
     refuelSecondsPerLiter: num(s.refuelSecondsPerLiter, 0.15, 0, 5),
+    engineOff: bool(s.engineOff, false),
     electricModels: Array.isArray(s.electricModels)
       ? s.electricModels
           .filter((m): m is string => typeof m === "string")

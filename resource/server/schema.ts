@@ -20,6 +20,7 @@ export const fuelSchema: PanelSchema = {
           pattern: "^[a-z0-9_]{2,32}$",
         },
         refuelSecondsPerLiter: { type: "number", min: 0, max: 5 },
+        engineOff: { type: "bool" },
         electricModels: {
           type: "names",
           max: 200,
@@ -35,6 +36,7 @@ export const fuelSchema: PanelSchema = {
         consumption: 1,
         accounts: ["cash", "bank"],
         refuelSecondsPerLiter: 0.15,
+        engineOff: false,
         electricModels: ELECTRIC_MODELS,
         blip: DEFAULT_BLIP,
       },
@@ -142,6 +144,12 @@ export const fuelSchema: PanelSchema = {
               max: 5,
               step: 0.05,
               unit: "s",
+            },
+            {
+              widget: "switch",
+              path: "engineOff",
+              label: "ADMIN_F_ENGINE_OFF",
+              hint: "ADMIN_H_ENGINE_OFF",
             },
             {
               widget: "tags",

@@ -6,6 +6,7 @@
     "bank"
   ],
   "refuelSecondsPerLiter": 0.15,
+  "engineOff": false,
   "electricModels": [
     "voltic",
     "voltic2",

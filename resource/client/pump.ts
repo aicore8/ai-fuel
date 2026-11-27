@@ -3,6 +3,7 @@ import {
   callAction,
   EntityState,
   every,
+  menu,
   notify,
   onCache,
   onStop,
@@ -11,7 +12,15 @@ import {
   stateNumber,
 } from "@aicore8/lib/client";
 import { Locale } from "common";
-import { EVENTS, FUEL_BAG, HOSE_LENGTH, PUMP_MODELS } from "common/fuel";
+import { record } from "@aicore8/lib/shared";
+import {
+  EVENTS,
+  FUEL_BAG,
+  HOSE_LENGTH,
+  PUMP_MODELS,
+  readStation,
+} from "common/fuel";
+import { world } from "./world";
 import { nozzles } from "./nozzle";
 import { fuelCap } from "./placement";
 
@@ -21,6 +30,36 @@ let secondsPerLiter = 0.25;
 /** Settings the pump flow needs (set by the client entry). */
 export function configurePump(seconds: number): void {
   secondsPerLiter = seconds;
+}
+
+/** The price per percent of the station a pump stands in (the server charges its own reading). */
+function stationPrice(at: { x: number; y: number; z: number }): number | null {
+  for (const [id, raw] of Object.entries(record(world.get("stations")))) {
+    const s = readStation(id, record(raw));
+    if (Math.hypot(s.x - at.x, s.y - at.y, s.z - at.z) <= s.radius + 3)
+      return s.price;
+  }
+  return null;
+}
+
+/** The fill level to reach: 25 / 50 / 75 percent more or full (the price shown at the station's rate is a guide). */
+async function pickTarget(current: number): Promise<number | null> {
+  const nozzle = holding();
+  const price = nozzle ? (stationPrice(nozzle) ?? 0) : 0;
+  const items = [25, 50, 75]
+    .filter((step) => current + step < 100)
+    .map((step) => ({
+      id: String(current + step),
+      label: Locale("FUEL_FILL_STEP", step, Math.ceil(step * price)),
+      icon: "gas-pump",
+    }));
+  items.push({
+    id: "100",
+    label: Locale("FUEL_FILL_FULL", Math.ceil((100 - current) * price)),
+    icon: "gas-pump",
+  });
+  const picked = await menu({ title: Locale("FUEL_MENU_TITLE"), items });
+  return picked === null ? null : Math.floor(Number(picked));
 }
 
 const holding = () => nozzles.get(cache.serverId);
@@ -85,8 +124,11 @@ nozzles.onChange((id) => {
 });
 
 async function refuel(vehicle: number): Promise<void> {
-  const missing = 100 - (fuelState.get(vehicle) ?? 100);
-  if (missing < 1) return notify(Locale("FUEL_ERR_FULL"), "info");
+  const current = Math.floor(fuelState.get(vehicle) ?? 100);
+  if (100 - current < 1) return notify(Locale("FUEL_ERR_FULL"), "info");
+  const target = await pickTarget(current);
+  if (target === null || !holding()) return;
+  const missing = target - current;
   const plugged = await callAction(
     EVENTS.plug,
     [NetworkGetNetworkIdFromEntity(vehicle)],
@@ -103,7 +145,7 @@ async function refuel(vehicle: number): Promise<void> {
     flag: 50,
   });
   // The server runs the progress bar and charges when it ran out.
-  await callAction(EVENTS.refuel, [], {
+  await callAction(EVENTS.refuel, [target], {
     ...FAR,
     timeout: missing * secondsPerLiter * 1000 + 30_000,
   });

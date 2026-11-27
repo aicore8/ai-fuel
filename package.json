@@ -37,6 +37,12 @@
     "tsdown": "^0.22.0",
     "typescript": "^6.0.3"
   },
+  "fxProvide": [
+    "LegacyFuel",
+    "ps-fuel",
+    "cdn-fuel",
+    "qb-fuel"
+  ],
   "fxFiles": [
     "data/settings.json",
     "data/stations.json"

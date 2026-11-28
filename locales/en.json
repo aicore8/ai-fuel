@@ -32,7 +32,7 @@
   "ADMIN_TAB_SETTINGS": "Settings",
   "ADMIN_TAB_SETTINGS_DESC": "How fast vehicles use fuel and how refuelling is paid.",
   "ADMIN_C_FUEL": "Fuel use",
-  "ADMIN_C_FUEL_DESC": "Vehicles burn more at high revs; bicycles and electric cars burn nothing.",
+  "ADMIN_C_FUEL_DESC": "Vehicles burn more at high revs; bicycles burn nothing.",
   "ADMIN_F_CONSUMPTION": "Burn rate",
   "ADMIN_H_CONSUMPTION": "1 is normal (a full tank lasts about 25 minutes of driving), 2 burns twice as fast, 0 turns fuel off.",
   "ADMIN_F_ENGINE_OFF": "Engine off to refuel",

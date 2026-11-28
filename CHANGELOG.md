@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/aicore8/ai-fuel/compare/v0.2.1...v0.3.0) (2026-11-28)
+
+
+### New Features
+
+* jerry can and EV chargers ([e8ffbb1](https://github.com/aicore8/ai-fuel/commit/e8ffbb1dbe7d1663f6d1ce3b1670228e571c53f2))
+* partial fill, engine-off rule and LegacyFuel / ps-fuel / cdn-fuel / qb-fuel exports ([ed7377d](https://github.com/aicore8/ai-fuel/commit/ed7377d26ce75d164fd324ce99640fc6d0421a0c))
+
+
+### Bug Fixes
+
+* **locales:** the fuel note no longer says electric cars use nothing ([977744d](https://github.com/aicore8/ai-fuel/commit/977744d7fdc121dd14f8ce8b37c1defeeb997ca8))
+
 ## [0.2.1](https://github.com/aicore8/ai-fuel/compare/v0.2.0...v0.2.1) (2026-11-18)
 
 

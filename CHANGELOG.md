@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/aicore8/ai-fuel/compare/v0.3.0...v0.3.1) (2026-12-22)
+
+
+### Documentation
+
+* menus, prompts and progress come from ai-lib ([0973808](https://github.com/aicore8/ai-fuel/commit/09738084d825bb54034a7f09417da874894ae172))
+
 ## [0.3.0](https://github.com/aicore8/ai-fuel/compare/v0.2.1...v0.3.0) (2026-11-28)
 
 
